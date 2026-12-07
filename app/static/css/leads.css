@@ -1,0 +1,202 @@
+/* ---------------------------------------------------------
+   Leads
+--------------------------------------------------------- */
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    margin: 0 0 6px 0;
+    font-size: 24px;
+    color: #163059;
+}
+
+/* Full-width page heading row */
+.page-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
+}
+
+/* Heading text */
+.page-heading h1 {
+    margin: 0;
+}
+
+/* Heading image */
+.page-heading-image {
+    width: 450px;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+
+.lead-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lead-search select,
+.lead-search input,
+.lead-search button {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #c9d3df;
+    border-radius: 4px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.lead-search input {
+    width: 220px;
+}
+
+.lead-search button {
+    padding: 0 16px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.lead-search button:hover {
+    background: #f0f0f0;
+}
+
+/* ---------------------------------------------------------
+   Leads table
+--------------------------------------------------------- */
+
+.leads-table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+
+    background: #ffffff;
+    border: 1px solid #c9d3df;
+    border-radius: 4px;
+
+    box-sizing: border-box;
+
+    /* Makes the scrollbar easier to grab */
+    scrollbar-width: auto;
+}
+
+
+/* Chrome / Edge / Safari */
+
+.leads-table-container::-webkit-scrollbar {
+    height: 18px;
+}
+
+.leads-table-container::-webkit-scrollbar-track {
+    background: #eeeeee;
+    border-radius: 9px;
+}
+
+.leads-table-container::-webkit-scrollbar-thumb {
+    background: #999999;
+    border-radius: 9px;
+    border: 3px solid #eeeeee;
+}
+
+.leads-table-container::-webkit-scrollbar-thumb:hover {
+    background: #777777;
+}
+
+
+/* ---------------------------------------------------------
+   Table
+--------------------------------------------------------- */
+
+.leads-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.leads-table th {
+    padding: 12px 14px;
+    background: #F9FAFC;
+    border-bottom: 1px solid #dcdcdc;
+    text-align: left;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #163059;
+}
+
+.leads-table td {
+    padding: 12px 14px;
+    border-bottom: 2px solid #F1F4F7;
+    white-space: nowrap;
+}
+
+.language-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: #ECF6FE;
+  color: #35455F;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.facebook-link {
+  font-weight: 700;
+  color: #1c69d7;
+}
+
+.clickable-row {
+    cursor: pointer;
+}
+
+.clickable-row:hover {
+    background: #f0f0f0;
+}
+
+.leads-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.leads-table a {
+    color: #333;
+    text-decoration: underline;
+}
+
+.empty-state {
+    padding: 40px !important;
+    text-align: center;
+    color: #666;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.pagination a {
+    padding: 8px 14px;
+    background: #ffffff;
+    border: 1px solid #c9d3df;
+    border-radius: 4px;
+    color: #333;
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    background: #f0f0f0;
+}
+
+.pagination span {
+    font-size: 14px;
+    color: #666;
+}

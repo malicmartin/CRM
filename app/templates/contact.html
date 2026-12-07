@@ -1,0 +1,1239 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+Contact {{ contact.id }} — My CRM
+{% endblock %}
+
+{% block styles %} <link
+     rel="stylesheet"
+     href="{{ url_for('static', filename='css/contact.css') }}"
+ >
+ <link
+     rel="stylesheet"
+     href="{{ url_for('static', filename='css/manual-task-modal.css') }}"
+ >
+{% endblock %}
+
+{% block content %}
+
+<div class="contact-page">
+
+<div class="page-header">
+    <div>
+        <h1>
+            {{ contact.display_name or contact.registered_name or "Contact" }}
+        </h1>
+        <p class="page-description">
+            Contact ID: {{ contact.id }}
+        </p>
+    </div>
+
+    {# Manual tasks attach to the OUTREACH record, so no outreach = no button. #}
+    {% if outreach %}
+    <div class="page-header-actions">
+
+        <button
+            type="button"
+            class="mt-open-button mt-open-button-danger"
+            id="stopOutreachOpen"
+            data-stop-url="{{ url_for('outreach_stop.stop', lead_id=contact.id) }}"
+            {% if outreach.status == "unsubscribed" %}
+            disabled
+            title="This contact has already unsubscribed"
+            {% endif %}
+        >
+            Stop outreach
+        </button>
+
+        <button
+            type="button"
+            class="mt-open-button"
+            data-manual-task-open
+            data-outreach-id="{{ outreach.id }}"
+            data-lead-name="{{ contact.display_name or contact.registered_name or 'this contact' }}"
+            {% if outreach.status == "unsubscribed" %}
+            disabled
+            title="Unsubscribed leads cannot be given tasks"
+            {% endif %}
+        >
+            + New Task
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<form method="POST" action="{{ url_for('main.contact', id=contact.id) }}" id="contact-form">
+
+    <!-- Company Information -->
+    <div class="contact-card">
+        <h2>Company Information</h2>
+
+        <div class="display-field">
+            <strong>Registered Name:</strong>
+            <span>{{ contact.registered_name or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="registered_name">Registered Name</label>
+            <input
+                type="text"
+                id="registered_name"
+                name="registered_name"
+                value="{{ contact.registered_name or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Display Name:</strong>
+            <span>{{ contact.display_name or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="display_name">Display Name</label>
+            <input
+                type="text"
+                id="display_name"
+                name="display_name"
+                value="{{ contact.display_name or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Company Number:</strong>
+            <span>{{ contact.company_number or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="company_number">Company Number</label>
+            <input
+                type="text"
+                id="company_number"
+                name="company_number"
+                value="{{ contact.company_number or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Language:</strong>
+            <span>{{ contact.language or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="language">Language</label>
+
+            <select
+                id="language"
+                name="language"
+            >
+
+                <option
+                    value="en"
+                    {% if contact.language == "en" %}selected{% endif %}
+                >
+                    EN
+                </option>
+
+                <option
+                    value="sl"
+                    {% if contact.language == "sl" %}selected{% endif %}
+                >
+                    SL
+                </option>
+
+            </select>
+        </div>
+
+        <div class="display-field">
+            <strong>Country:</strong>
+            <span>{{ contact.country or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="country">Country</label>
+
+            <select
+                id="country"
+                name="country"
+            >
+
+                <option
+                    value="uk"
+                    {% if contact.country == "uk" %}selected{% endif %}
+                >
+                    UK
+                </option>
+
+                <option
+                    value="sl"
+                    {% if contact.country == "sl" %}selected{% endif %}
+                >
+                    SL
+                </option>
+
+            </select>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Registration Date:</strong>
+            <span>{{ contact.registration_date or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="registration_date">Registration Date</label>
+            <input
+                type="text"
+                id="registration_date"
+                name="registration_date"
+                value="{{ contact.registration_date or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Contact ID:</strong>
+            <span>{{ contact.id }}</span>
+        </div>
+
+        <div class="display-field">
+            <strong>Date Added:</strong>
+            <span>{{ contact.date_added or "—" }}</span>
+        </div>
+    </div>
+
+    <!-- Outreach Information -->
+
+    <div class="contact-card">
+
+        <h2>Outreach</h2>
+
+        {% if outreach %}
+
+            <div class="display-field">
+                <strong>Campaign:</strong>
+                <span>{{ outreach.campaign or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="campaign">Campaign</label>
+                <input
+                    type="text"
+                    id="campaign"
+                    name="campaign"
+                    value="{{ outreach.campaign or '' }}"
+                >
+            </div>
+            
+            <div class="display-field">
+                <strong>Sending Domain:</strong>
+                <span>{{ outreach.sending_domain or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="sending_domain">Sending Domain</label>
+                <select
+                    id="sending_domain"
+                    name="sending_domain"
+                >
+                    <option
+                        value="english"
+                        {% if outreach.sending_domain == "english" %}selected{% endif %}
+                    >
+                        English (.co.uk)
+                    </option>
+                    <option
+                        value="slovenian"
+                        {% if outreach.sending_domain == "slovenian" %}selected{% endif %}
+                    >
+                        Slovenian (.net)
+                    </option>
+                </select>
+            </div>
+
+
+            <div class="display-field">
+                <strong>Status:</strong>
+                <span>{{ outreach.status or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+            <label for="status">Status</label>
+
+            <select
+                id="status"
+                name="status"
+            >
+
+                <option
+                    value="outreach"
+                    {% if contact.status == "outreach" %}selected{% endif %}
+                >
+                    Outreach
+                </option>
+
+                <option
+                    value="not_interested"
+                    {% if contact.status == "not_interested" %}selected{% endif %}
+                >
+                    Not Interested
+                </option>
+
+                <option
+                    value="bounced"
+                    {% if contact.status == "bounced" %}selected{% endif %}
+                >
+                    Bounced
+                </option>
+
+                <option
+                    value="paused"
+                    {% if contact.status == "paused" %}selected{% endif %}
+                >
+                    Paused
+                </option>
+
+                <option
+                    value="unsubscribed"
+                    {% if contact.status == "unsubscribed" %}selected{% endif %}
+                >
+                    Unsubscribed
+                </option>
+
+                <option
+                    value="completed"
+                    {% if contact.status == "completed" %}selected{% endif %}
+                >
+                    Completed
+                </option>
+
+                <option
+                    value="customer"
+                    {% if contact.status == "customer" %}selected{% endif %}
+                >
+                    Customer
+                </option>
+
+                <option
+                    value="proposal_sent"
+                    {% if contact.status == "proposal_sent" %}selected{% endif %}
+                >
+                    Proposal Sent
+                </option>
+
+            </select>
+        </div>
+
+
+            <div class="display-field">
+                <strong>Outreach State:</strong>
+                <span>{{ outreach.outreach_state }}</span>
+            </div>
+
+            <div class="edit-field">
+            <label for="outreach_state">Outreach State</label>
+
+            <select
+                id="outreach_state"
+                name="outreach_state"
+            >
+
+                <option
+                    value="last_follow_up"
+                    {% if contact.outreach_state == "last_follow_up" %}selected{% endif %}
+                >
+                    Break-up Email
+                </option>
+
+                <option
+                    value="automated_phone_call"
+                    {% if contact.outreach_state == "automated_phone_call" %}selected{% endif %}
+                >
+                    Automated Phone Call
+                </option>
+
+                <option
+                    value="follow_up"
+                    {% if contact.outreach_state == "follow_up" %}selected{% endif %}
+                >
+                    Following Up (automated)
+                </option>
+
+                <option
+                    value="amend"
+                    {% if contact.outreach_state == "amend" %}selected{% endif %}
+                >
+                    Human Investigation Needed
+                </option>
+
+                <option
+                    value="email_task"
+                    {% if contact.outreach_state == "email_task" %}selected{% endif %}
+                >
+                    Manual Email Follow Up
+                </option>
+
+                <option
+                    value="phone_task"
+                    {% if contact.outreach_state == "phone_task" %}selected{% endif %}
+                >
+                    Manual Phone Follow Up
+                </option>
+
+                <option
+                    value="no_response_automated"
+                    {% if contact.outreach_state == "no_response_automated" %}selected{% endif %}
+                >
+                    No Response
+                </option>
+
+                <option
+                    value="stopped"
+                    {% if contact.outreach_state == "stopped" %}selected{% endif %}
+                >
+                    Stopped
+                </option>
+
+            </select>
+        </div>
+
+
+            <div class="display-field">
+                <strong>First Contact Date:</strong>
+                <span>{{ outreach.first_contact_date or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="first_contact_date">First Contact Date</label>
+                <input
+                    type="text"
+                    id="first_contact_date"
+                    name="first_contact_date"
+                    value="{{ outreach.first_contact_date or '' }}"
+                >
+            </div>
+
+
+            <div class="display-field">
+                <strong>Last Contact Date:</strong>
+                <span>{{ outreach.last_contact_date or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="last_contact_date">Last Contact Date</label>
+                <input
+                    type="text"
+                    id="last_contact_date"
+                    name="last_contact_date"
+                    value="{{ outreach.last_contact_date or '' }}"
+                >
+            </div>
+
+
+            <div class="display-field">
+                <strong>Next Action:</strong>
+                <span>{{ outreach.next_action or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+            <label for="next_action">Next Action</label>
+
+            <select
+                id="next_action"
+                name="next_action"
+            >
+
+                <option
+                    value="first_attempt"
+                    {% if contact.next_action == "first_attempt" %}selected{% endif %}
+                >
+                    First Attempt
+                </option>
+
+                <option
+                    value="automated_follow_up"
+                    {% if contact.next_action == "automated_follow_up" %}selected{% endif %}
+                >
+                    Automated Email
+                </option>
+
+                <option
+                    value="automated_phone_call"
+                    {% if contact.next_action == "automated_phone_call" %}selected{% endif %}
+                >
+                    Automated Phone Call
+                </option>
+
+                <option
+                    value="last_follow_up"
+                    {% if contact.next_action == "last_follow_up" %}selected{% endif %}
+                >
+                    Last Follow Up
+                </option>
+
+                <option
+                    value="human_investigation"
+                    {% if contact.next_action == "human_investigation" %}selected{% endif %}
+                >
+                    Human Investigation
+                </option>
+
+                <option
+                    value="manual_email"
+                    {% if contact.next_action == "manual_email" %}selected{% endif %}
+                >
+                    Manually Set Email
+                </option>
+
+                <option
+                    value="manual_call"
+                    {% if contact.next_action == "manual_call" %}selected{% endif %}
+                >
+                    Manually Set Phone Call
+                </option>
+
+                <option
+                    value="none"
+                    {% if contact.next_action == "none" %}selected{% endif %}
+                >
+                    None
+                </option>
+
+            </select>
+        </div>
+
+
+            <div class="display-field">
+                <strong>Next Action Due:</strong>
+                <span>{{ outreach.next_action_due or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="next_action_due">Next Action Due</label>
+                <input
+                    type="text"
+                    id="next_action_due"
+                    name="next_action_due"
+                    value="{{ outreach.next_action_due or '' }}"
+                >
+            </div>
+
+
+            <div class="display-field">
+                <strong>Notes:</strong>
+                <span>{{ outreach.notes or "—" }}</span>
+            </div>
+
+            <div class="edit-field">
+                <label for="notes">Notes</label>
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="5"
+                >{{ outreach.notes or '' }}</textarea>
+            </div>
+
+
+            <div class="display-field">
+                <strong>Created At:</strong>
+                <span>{{ outreach.created_at or "—" }}</span>
+            </div>
+
+
+            <div class="display-field">
+                <strong>Updated At:</strong>
+                <span>{{ outreach.updated_at or "—" }}</span>
+            </div>
+
+        {% else %}
+
+            <p>No outreach record exists for this contact.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Contact Information -->
+    <div class="contact-card">
+        <h2>Contact Information</h2>
+
+        <div class="display-field">
+            <strong>Primary Contact:</strong>
+            <span>{{ contact.primary_contact or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="primary_contact">Primary Contact</label>
+            <input
+                type="text"
+                id="primary_contact"
+                name="primary_contact"
+                value="{{ contact.primary_contact or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Email:</strong>
+            <span>
+                {% if contact.email %}
+                    <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                {% else %}
+                    —
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="edit-field">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ contact.email or '' }}"
+            >
+        </div>
+
+        <!-- Primary Phone -->
+        <div class="display-field">
+            <strong>Primary Phone:</strong>
+            <span>{{ contact.primary_phone or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="primary_phone">Primary Phone</label>
+            <input
+                type="text"
+                id="primary_phone"
+                name="primary_phone"
+                value="{{ contact.primary_phone or '' }}"
+            >
+        </div>
+
+        <!-- Secondary Phone -->
+        <div class="display-field">
+            <strong>Secondary Phone:</strong>
+            <span>{{ contact.secondary_phone or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="secondary_phone">Secondary Phone</label>
+            <input
+                type="text"
+                id="secondary_phone"
+                name="secondary_phone"
+                value="{{ contact.secondary_phone or '' }}"
+            >
+        </div>
+
+    </div>
+
+
+    <!-- Online Presence -->
+    <div class="contact-card">
+        <h2>Online Presence</h2>
+
+        <div class="display-field">
+            <strong>Website:</strong>
+            <span>
+                {% if contact.website %}
+                    <a href="{{ contact.website }}" target="_blank" rel="noopener noreferrer">
+                        {{ contact.website }}
+                    </a>
+                {% else %}
+                    —
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="edit-field">
+            <label for="website">Website</label>
+            <input
+                type="text"
+                id="website"
+                name="website"
+                value="{{ contact.website or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Facebook Primary Contact:</strong>
+            <span>{{ contact.facebook_primary_contact or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="facebook_primary_contact">Facebook Primary Contact</label>
+            <input
+                type="text"
+                id="facebook_primary_contact"
+                name="facebook_primary_contact"
+                value="{{ contact.facebook_primary_contact or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Facebook Company:</strong>
+            <span>{{ contact.facebook_company or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="facebook_company">Facebook Company</label>
+            <input
+                type="text"
+                id="facebook_company"
+                name="facebook_company"
+                value="{{ contact.facebook_company or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>LinkedIn Primary Contact:</strong>
+            <span>{{ contact.linkedin_primary_contact or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="linkedin_primary_contact">LinkedIn Primary Contact</label>
+            <input
+                type="text"
+                id="linkedin_primary_contact"
+                name="linkedin_primary_contact"
+                value="{{ contact.linkedin_primary_contact or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>LinkedIn Company:</strong>
+            <span>{{ contact.linkedin_company or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="linkedin_company">LinkedIn Company</label>
+            <input
+                type="text"
+                id="linkedin_company"
+                name="linkedin_company"
+                value="{{ contact.linkedin_company or '' }}"
+            >
+        </div>
+    </div>
+
+
+    <!-- Business Information -->
+    <div class="contact-card">
+        <h2>Business Information</h2>
+
+        <div class="display-field">
+            <strong>Registered Activity Code:</strong>
+            <span>{{ contact.registered_activity_code or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="registered_activity_code">Registered Activity Code</label>
+            <input
+                type="text"
+                id="registered_activity_code"
+                name="registered_activity_code"
+                value="{{ contact.registered_activity_code or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Area:</strong>
+            <span>{{ contact.area or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="area">Area</label>
+            <input
+                type="text"
+                id="area"
+                name="area"
+                value="{{ contact.area or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Service:</strong>
+            <span>{{ contact.service or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="service">Service</label>
+            <input
+                type="text"
+                id="service"
+                name="service"
+                value="{{ contact.service or '' }}"
+            >
+        </div>
+    </div>
+
+
+    <!-- Financial Information -->
+    <div class="contact-card">
+        <h2>Financial Information</h2>
+
+        <div class="display-field">
+            <strong>Revenue Current Year:</strong>
+            <span>{{ contact.revenue_current_year or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="revenue_current_year">Revenue Current Year</label>
+            <input
+                type="text"
+                id="revenue_current_year"
+                name="revenue_current_year"
+                value="{{ contact.revenue_current_year or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Profit Current Year:</strong>
+            <span>{{ contact.profit_current_year or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="profit_current_year">Profit Current Year</label>
+            <input
+                type="text"
+                id="profit_current_year"
+                name="profit_current_year"
+                value="{{ contact.profit_current_year or '' }}"
+            >
+        </div>
+    </div>
+
+
+    <!-- Google Business Profile -->
+    <div class="contact-card">
+        <h2>Google Business Profile</h2>
+
+        <div class="display-field">
+            <strong>Status:</strong>
+            <span>{{ contact.gbp_status or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="gbp_status">GBP Status</label>
+
+            <select
+                id="gbp_status"
+                name="gbp_status"
+            >
+
+                <option
+                    value="none"
+                    {% if contact.gbp_status == "none" %}selected{% endif %}
+                >
+                    No GBP
+                </option>
+
+                <option
+                    value="active"
+                    {% if contact.gbp_status == "active" %}selected{% endif %}
+                >
+                    Active GBP
+                </option>
+
+            </select>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Rating:</strong>
+            <span>{{ contact.gbp_rating or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="gbp_rating">Rating</label>
+            <input
+                type="text"
+                id="gbp_rating"
+                name="gbp_rating"
+                value="{{ contact.gbp_rating or '' }}"
+            >
+        </div>
+
+
+        <div class="display-field">
+            <strong>Review Number:</strong>
+            <span>{{ contact.gbp_review_number or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="gbp_review_number">Review Number</label>
+            <input
+                type="text"
+                id="gbp_review_number"
+                name="gbp_review_number"
+                value="{{ contact.gbp_review_number or '' }}"
+            >
+        </div>
+    </div>
+
+
+    <!-- Lead Information -->
+    <div class="contact-card">
+        <h2>Lead Information</h2>
+
+        <div class="display-field">
+            <strong>Website Status:</strong>
+            <span>{{ contact.website_status or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="website_status">Website Status</label>
+
+            <select
+                id="website_status"
+                name="website_status"
+            >
+
+                <option
+                    value="none"
+                    {% if contact.website_status == "none" %}selected{% endif %}
+                >
+                    No Website
+                </option>
+
+                <option
+                    value="error"
+                    {% if contact.website_status == "error" %}selected{% endif %}
+                >
+                    Error
+                </option>
+
+                <option
+                    value="active"
+                    {% if contact.website_status == "active" %}selected{% endif %}
+                >
+                    Active Website
+                </option>
+
+            </select>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Lead Source:</strong>
+            <span>{{ contact.lead_source or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="lead_source">Lead Source</label>
+
+            <select
+                id="lead_source"
+                name="lead_source"
+            >
+
+                <option
+                    value="ajpes"
+                    {% if contact.lead_source == "ajpes" %}selected{% endif %}
+                >
+                    AJPES
+                </option>
+
+                <option
+                    value="companies_house"
+                    {% if contact.lead_source == "companies_house" %}selected{% endif %}
+                >
+                    Companies House
+                </option>
+
+                <option
+                    value="google_search"
+                    {% if contact.lead_source == "google_search" %}selected{% endif %}
+                >
+                    Google Search
+                </option>
+
+                <option
+                    value="google_maps"
+                    {% if contact.lead_source == "google_maps" %}selected{% endif %}
+                >
+                    Google Maps
+                </option>
+
+                <option
+                    value="my_website"
+                    {% if contact.lead_source == "my_website" %}selected{% endif %}
+                >
+                    My Website
+                </option>
+
+                <option
+                    value="referral"
+                    {% if contact.lead_source == "referral" %}selected{% endif %}
+                >
+                    Referral
+                </option>
+
+                <option
+                    value="linkedin"
+                    {% if contact.lead_source == "linkedin" %}selected{% endif %}
+                >
+                    LinkedIn
+                </option>
+
+                <option
+                    value="facebook"
+                    {% if contact.lead_source == "facebook" %}selected{% endif %}
+                >
+                    Facebook
+                </option>
+
+            </select>
+        </div>
+
+        <div class="display-field">
+            <strong>Date Added:</strong>
+            <span>{{ contact.date_added or "—" }}</span>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Created At:</strong>
+            <span>{{ contact.created_at or "—" }}</span>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Updated At:</strong>
+            <span>{{ contact.updated_at or "—" }}</span>
+        </div>
+
+
+        <div class="display-field">
+            <strong>Commentary:</strong>
+            <span>{{ contact.commentary or "—" }}</span>
+        </div>
+
+        <div class="edit-field">
+            <label for="commentary">Commentary</label>
+            <textarea
+                id="commentary"
+                name="commentary"
+                rows="5"
+            >{{ contact.commentary or '' }}</textarea>
+        </div>
+    </div>
+
+
+<div class="contact-actions-wrapper">
+
+    <div class="contact-actions">
+
+        <a
+            href="{{ url_for('main.communication_history', id=contact.id) }}"
+            class="contact-action-link"
+        >
+            Communication History
+        </a>
+
+    </div>
+
+    <div class="contact-actions">
+
+        <button
+            type="button"
+            id="edit-button"
+        >
+            Edit Contact
+        </button>
+
+        <button
+            type="submit"
+            id="save-button"
+            style="display: none;"
+        >
+            Save Changes
+        </button>
+
+        <button
+            type="button"
+            id="cancel-button"
+            style="display: none;"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</form>
+
+
+</div>
+</div>
+<script>
+
+    const editButton = document.getElementById("edit-button");
+    const saveButton = document.getElementById("save-button");
+    const cancelButton = document.getElementById("cancel-button");
+
+    const displayFields = document.querySelectorAll(".display-field");
+    const editFields = document.querySelectorAll(".edit-field");
+
+
+    editButton.addEventListener("click", function () {
+
+        displayFields.forEach(function (field) {
+            field.style.display = "none";
+        });
+
+        editFields.forEach(function (field) {
+            field.style.display = "flex";
+        });
+
+        editButton.style.display = "none";
+        saveButton.style.display = "inline-block";
+        cancelButton.style.display = "inline-block";
+    });
+
+
+    cancelButton.addEventListener("click", function () {
+        window.location.reload();
+    });
+
+</script>
+
+{# ---------- New manual task modal (see static/js/manual-task-modal.js) ---------- #}
+{% if outreach %}
+<dialog
+    id="manual-task-dialog"
+    class="mt-dialog"
+    aria-labelledby="mt-title"
+    data-create-url="{{ url_for('manual_tasks.create_task') }}"
+>
+    <div class="mt-panel">
+        <div>
+            <h2 id="mt-title">New task</h2>
+            <p class="mt-subtitle" id="mt-subtitle"></p>
+        </div>
+
+        <fieldset class="mt-types">
+            <legend>Task type</legend>
+
+            <label class="mt-type">
+                <input type="radio" name="mt-task-type" value="call" checked>
+                <span>Call</span>
+            </label>
+
+            <label class="mt-type">
+                <input type="radio" name="mt-task-type" value="email">
+                <span>Send email</span>
+            </label>
+
+            <label class="mt-type">
+                <input type="radio" name="mt-task-type" value="meeting">
+                <span>Meeting</span>
+            </label>
+        </fieldset>
+
+        <div class="mt-field">
+            <label for="mt-due-at">Date and time</label>
+            <input type="datetime-local" id="mt-due-at">
+        </div>
+
+        <div class="mt-field">
+            <label for="mt-subject">Subject</label>
+            <input type="text" id="mt-subject" maxlength="200" autocomplete="off">
+        </div>
+
+        <div class="mt-field">
+            <label for="mt-message">Note</label>
+            <textarea id="mt-message" rows="4" maxlength="5000"></textarea>
+        </div>
+
+        <div class="mt-error" id="mt-error" role="alert" hidden></div>
+
+        <div class="mt-footer">
+            <button type="button" class="mt-button" id="mt-cancel">Cancel</button>
+            <button type="button" class="mt-button mt-button-primary" id="mt-submit">Schedule task</button>
+        </div>
+    </div>
+</dialog>
+
+{# Stop-outreach modal. Included by contact.html; needs `contact` and `outreach`. #}
+{% if outreach %}
+<div class="task-modal-overlay" id="stopOutreachOverlay" hidden>
+    <div
+        class="task-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stopOutreachTitle"
+    >
+        <div class="task-modal-header">
+            <div class="task-modal-title-row">
+                <h2 id="stopOutreachTitle">Stop outreach</h2>
+                <button
+                    type="button"
+                    class="task-modal-close"
+                    id="stopOutreachClose"
+                    aria-label="Close"
+                >&times;</button>
+            </div>
+            <p class="task-modal-description">
+                {{ contact.display_name or contact.registered_name or "This contact" }}
+                &middot; current status: {{ outreach.status }}
+            </p>
+        </div>
+
+        <form class="task-modal-body" id="stopOutreachForm">
+            <p class="task-modal-hint">
+                This cancels the active campaign and its pending sequence
+                tasks. No further automated emails will be sent.
+                "Unsubscribed" cannot be changed afterwards.
+            </p>
+
+            <label class="task-modal-check">
+                <input type="radio" name="stop-status" value="not_interested">
+                Not interested
+            </label>
+            <label class="task-modal-check">
+                <input type="radio" name="stop-status" value="bounced">
+                Bounced (email address does not work)
+            </label>
+            <label class="task-modal-check">
+                <input type="radio" name="stop-status" value="unsubscribed">
+                Unsubscribed (asked me to remove them)
+            </label>
+            <label class="task-modal-check">
+                <input type="radio" name="stop-status" value="paused">
+                Paused (manual cancel)
+            </label>
+
+            <p class="task-modal-error" id="stopOutreachError" hidden></p>
+
+            <div class="task-modal-actions">
+                <button
+                    type="button"
+                    class="task-modal-secondary-button"
+                    id="stopOutreachCancel"
+                >Cancel</button>
+                <button
+                    type="submit"
+                    class="task-modal-primary-button"
+                    id="stopOutreachSubmit"
+                >Stop outreach</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/manual-task-modal.js') }}"></script>
+{% endif %}
+
+{% endblock %}

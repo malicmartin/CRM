@@ -1,0 +1,611 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+    Add Contact — My CRM
+{% endblock %}
+
+{% block styles %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/add-lead.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+
+<div class="add-lead-page">
+
+    <div class="page-header">
+
+        <div>
+            <h1>Add Contact</h1>
+
+            <p class="page-description">
+                Enter the information for a new lead.
+            </p>
+        </div>
+
+    </div>
+
+
+    <form
+        class="lead-form"
+        method="POST"
+        action="{{ url_for('main.add_lead') }}"
+    >
+
+
+        <!-- Basic Information -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/control-panel-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Basic Information</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="language">
+                        Language
+                    </label>
+
+                    <select
+                        id="language"
+                        name="language"
+                        required
+                    >
+
+                        <option value="" selected disabled>
+                            Select language
+                        </option>
+
+                        <option value="en">
+                            EN
+                        </option>
+
+                        <option value="sl">
+                            SL
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="language">
+                        Country
+                    </label>
+
+                    <select
+                        id="country"
+                        name="country"
+                        required
+                    >
+
+                        <option value="" selected disabled>
+                            Select country
+                        </option>
+
+                        <option value="uk">
+                            United Kingdom (UK)
+                        </option>
+
+                        <option value="sl">
+                            Slovenia (SLO)
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+                    <label for="registered_name">
+                        Registered Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="registered_name"
+                        name="registered_name"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="display_name">
+                        Display Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="display_name"
+                        name="display_name"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="company_number">
+                        Company Number
+                    </label>
+
+                    <input
+                        type="text"
+                        id="company_number"
+                        name="company_number"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="registration_date">
+                        Registration Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="registration_date"
+                        name="registration_date"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Contact Information -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/contact-information-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Contact Information</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="primary_contact">
+                        Primary Contact
+                    </label>
+
+                    <input
+                        type="text"
+                        id="primary_contact"
+                        name="primary_contact"
+                        required
+                        minlength="2"
+                        maxlength="100"
+                        pattern="[A-Za-zÀ-ž .'-]+"
+                        title="Please enter a valid contact name."
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="primary_phone">
+                        Primary Phone
+                    </label>
+
+                    <input
+                        type="text"
+                        id="primary_phone"
+                        name="primary_phone"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="secondary_phone">
+                        Secondary Phone
+                    </label>
+
+                    <input
+                        type="text"
+                        id="secondary_phone"
+                        name="secondary_phone"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Online Presence -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/globe-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Online Presence</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group form-group-full">
+                    <label for="website">
+                        Website
+                    </label>
+
+                    <input
+                        type="url"
+                        id="website"
+                        name="website"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="facebook_primary_contact">
+                        Facebook Primary Contact
+                    </label>
+
+                    <input
+                        type="url"
+                        id="facebook_primary_contact"
+                        name="facebook_primary_contact"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="facebook_company">
+                        Facebook Company
+                    </label>
+
+                    <input
+                        type="url"
+                        id="facebook_company"
+                        name="facebook_company"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="linkedin_primary_contact">
+                        LinkedIn Primary Contact
+                    </label>
+
+                    <input
+                        type="url"
+                        id="linkedin_primary_contact"
+                        name="linkedin_primary_contact"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="linkedin_company">
+                        LinkedIn Company
+                    </label>
+
+                    <input
+                        type="url"
+                        id="linkedin_company"
+                        name="linkedin_company"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Business Information -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/briefcase-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Business Information</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="registered_activity_code">
+                        Registered Activity Code
+                    </label>
+
+                    <input
+                        type="text"
+                        id="registered_activity_code"
+                        name="registered_activity_code"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="area">
+                        Area
+                    </label>
+
+                    <input
+                        type="text"
+                        id="area"
+                        name="area"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="service">
+                        Service
+                    </label>
+
+                    <input
+                        type="text"
+                        id="service"
+                        name="service"
+                        required
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Financial Information -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/pound-sterling-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Financial Information</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="revenue_current_year">
+                        Revenue Current Year
+                    </label>
+
+                    <input
+                        type="number"
+                        id="revenue_current_year"
+                        name="revenue_current_year"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="profit_current_year">
+                        Profit Current Year
+                    </label>
+
+                    <input
+                        type="number"
+                        id="profit_current_year"
+                        name="profit_current_year"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Google Business Profile -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/g-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Google Business Profile</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="gbp_status">
+                        GBP Status
+                    </label>
+
+                    <select
+                        id="gbp_status"
+                        name="gbp_status"
+                        required
+                    >
+                        <option value="" selected disabled>
+                            Select status...
+                        </option>
+                        <option value="active">
+                            Active
+                        </option>
+                        <option value="none">
+                            None
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="gbp_rating">
+                        GBP Rating
+                    </label>
+
+                    <input
+                        type="number"
+                        id="gbp_rating"
+                        name="gbp_rating"
+                        min="0"
+                        max="5"
+                        step="0.1"
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="gbp_review_number">
+                        GBP Review Number
+                    </label>
+
+                    <input
+                        type="number"
+                        id="gbp_review_number"
+                        name="gbp_review_number"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Lead Information -->
+
+        <div class="form-card">
+
+            <div class="lead-group-header">
+                <div class="lead-group-badge">
+                    <img
+                        src="/static/images/info-icon.svg"
+                        alt=""
+                        class="lead-group-icon"
+                    >
+                </div>
+                <div class="lead-group-title">Lead Information</div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="website_status">
+                        Website Status
+                    </label>
+
+                    <select
+                        id="website_status"
+                        name="website_status"
+                        required
+                    >
+                        <option value="" selected disabled>
+                            Select status...
+                        </option>
+                        <option value="none">
+                            None
+                        </option>
+                        <option value="weak">
+                            Weak
+                        </option>
+                        <option value="good">
+                            Good
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="lead_source">
+                        Lead Source
+                    </label>
+
+                    <input
+                        type="text"
+                        id="lead_source"
+                        name="lead_source"
+                    >
+                </div>
+
+
+                <div class="form-group form-group-full">
+                    <label for="commentary">
+                        Commentary
+                    </label>
+
+                    <textarea
+                        id="commentary"
+                        name="commentary"
+                        rows="5"
+                    ></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Form Actions -->
+
+        <div class="form-actions">
+
+            <button
+                type="submit"
+                class="button-primary"
+            >
+                Confirm Entry
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

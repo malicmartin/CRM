@@ -1,0 +1,317 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+    Leads — My CRM
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leads.css') }}" >
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-heading">
+        <h1 class="dashboard-title">Leads</h1>
+        <img src="/static/images/pipeline.png" alt="" class="page-heading-image">
+    </div>
+
+    <form
+        method="GET"
+        action="{{ url_for('main.search') }}"
+        class="lead-search"
+    >
+
+        <select
+            name="search_field"
+            id="search-field"
+        >
+
+            <option value="lead_id">
+                Lead ID
+            </option>
+
+            <option value="email">
+                Email
+            </option>
+
+            <option value="website">
+                Website
+            </option>
+
+            <option value="registered_name">
+                Registered name
+            </option>
+
+            <option value="display_name">
+                Display name
+            </option>
+
+            <option value="primary_contact">
+                Primary contact
+            </option>
+
+            <option value="facebook_primary_contact">
+                Facebook primary contact
+            </option>
+
+            <option value="facebook_company">
+                Facebook company
+            </option>
+
+            <option value="linkedin_primary_contact">
+                LinkedIn primary contact
+            </option>
+
+            <option value="linkedin_company">
+                LinkedIn company
+            </option>
+
+            <option value="registered_activity_code">
+                Registered activity code
+            </option>
+
+            <option value="area">
+                Area
+            </option>
+
+            <option value="service">
+                Service
+            </option>
+
+            <option value="website_status">
+                Website status
+            </option>
+
+            <option value="gbp_status">
+                GBP status
+            </option>
+
+            <option value="gbp_rating">
+                GBP rating
+            </option>
+
+            <option value="date_added">
+                Date added
+            </option>
+
+        </select>
+
+        <input
+            type="text"
+            name="search_value"
+            placeholder="Search..."
+        >
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+<div class="leads-table-container">
+
+    <table class="leads-table">
+
+        <thead>
+            <tr>
+                <th>Lead ID</th>
+                <th>Language</th>
+                <th>Country</th>
+                <th>Registered Name</th>
+                <th>Display Name</th>
+                <th>Website</th>
+                <th>Facebook Primary Contact</th>
+                <th>Facebook Company</th>
+                <th>LinkedIn Primary Contact</th>
+                <th>LinkedIn Company</th>
+                <th>Registered Activity Code</th>
+                <th>Email</th>
+                <th>Primary Phone</th>
+                <th>Secondary Phone</th>
+                <th>Primary Contact</th>
+                <th>Registration Date</th>
+                <th>Company Number</th>
+                <th>Area</th>
+                <th>Service</th>
+                <th>Website Status</th>
+                <th>GBP Status</th>
+                <th>GBP Rating</th>
+                <th>GBP Review Number</th>
+                <th>Lead Source</th>
+                <th>Date Added</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for lead in leads %}
+
+            <tr
+            class="clickable-row"
+            data-url="{{ url_for('main.contact', id=lead.id) }}"
+            >
+
+                <td>
+                    {{ lead.id }}
+                </td>
+
+                <td>
+                <span class="language-badge">{{ lead.language }}</span>
+                </td>
+
+                <td>
+                    {{ lead.country or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.registered_name or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.display_name or "—" }}
+                </td>
+
+                <td>
+                    {% if lead.website %}
+                        <a
+                            href="{{ lead.website }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Website
+                        </a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                  <span class="facebook-link">{{ lead.facebook_primary_contact or "—" }}</span>
+                </td>
+
+                <td>
+                  <span class="facebook-link">{{ lead.facebook_company or "—" }}</span>
+                </td>
+
+                <td>
+                    {{ lead.linkedin_primary_contact or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.linkedin_company or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.registered_activity_code or "—" }}
+                </td>
+
+                <td>
+                    {% if lead.email %}
+                        <a href="mailto:{{ lead.email }}">
+                            {{ lead.email }}
+                        </a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ lead.primary_phone or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.secondary_phone or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.primary_contact or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.registration_date or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.company_number or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.area or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.service or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.website_status or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.gbp_status or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.gbp_rating or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.gbp_review_number or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.lead_source or "—" }}
+                </td>
+
+                <td>
+                    {{ lead.date_added or "—" }}
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="15" class="empty-state">
+                    No leads found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="pagination">
+
+        {% if page > 1 %}
+            <a href="{{ url_for('main.leads', page=page - 1) }}">
+                ← Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page }}
+        </span>
+
+        {% if leads|length == 100 %}
+            <a href="{{ url_for('main.leads', page=page + 1) }}">
+                Next →
+            </a>
+        {% endif %}
+
+    </div>
+<script>
+document.querySelectorAll(".clickable-row").forEach(row => {
+	row.addEventListener("click", () => {
+	window.location.href = row.dataset.url;
+	});
+	});
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+    Outreach
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/outreach.css') }}" >
+{% endblock %}
+
+{% block content %}
+
+<div class="outreach-page">
+
+    <div class="page-header">
+        <h1>Outreach</h1>
+
+        <a
+            class="outreach-toggle {% if active_only %}active{% endif %}"
+            href="{{ url_for(
+                'main.outreach',
+                page=1,
+                active_only=0 if active_only else 1
+            ) }}"
+            aria-pressed="{{ 'true' if active_only else 'false' }}"
+        >
+            {% if active_only %}
+                Show all records
+            {% else %}
+                Active only
+            {% endif %}
+        </a>
+    </div>
+
+    <div class="outreach-table-container">
+
+        <table class="outreach-table">
+
+            <thead>
+                <tr>
+
+                    <th>ID</th>
+                    <th>Lead ID</th>
+                    <th>Sending Domain</th>
+                    <th>Campaign</th>
+                    <th>CSS ID</th>
+                    <th>Status</th>
+                    <th>Outreach State</th>
+                    <th>First Contact Date</th>
+                    <th>Last Contact Date</th>
+                    <th>Next Action</th>
+                    <th>Next Action Due</th>
+                    <th>Notes</th>
+                    <th>Created At</th>
+                    <th>Updated At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in outreach_records %}
+
+                <tr
+                    class="clickable-row"
+                    data-url="{{ url_for('main.contact', id=record.lead_id) }}"
+                >
+
+                    <td>{{ record.id }}</td>
+
+                    <td>{{ record.lead_id }}</td>
+
+                    <td>{{ record.sending_domain }}</td>
+
+                    <td>{{ record.campaign }}</td>
+
+                    <td>{{ record.current_sequence_step_id }}</td>
+
+                    <td>{{ record.status }}</td>
+
+                    <td>{{ record.outreach_state }}</td>
+
+                    <td>{{ record.first_contact_date or "" }}</td>
+
+                    <td>{{ record.last_contact_date or "" }}</td>
+
+                    <td>{{ record.next_action }}</td>
+
+                    <td>{{ record.next_action_due or "" }}</td>
+
+                    <td>{{ record.notes or "" }}</td>
+
+                    <td>{{ record.created_at }}</td>
+
+                    <td>{{ record.updated_at }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="14" class="empty-state">
+                        No outreach records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="pagination">
+    {% if page > 1 %}
+        <a href="{{ url_for('main.outreach', page=page - 1) }}">
+            ← Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ page }}
+    </span>
+
+    {% if outreach_records|length == 100 %}
+        <a href="{{ url_for('main.outreach', page=page + 1) }}">
+            Next →
+        </a>
+    {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".clickable-row").forEach(function (row) {
+    row.addEventListener("click", function () {
+        window.location.href = row.dataset.url;
+    });
+});
+</script>
+{% endblock %}

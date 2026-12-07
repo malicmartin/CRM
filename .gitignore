@@ -1,0 +1,53 @@
+# Environment variables
+app/config/.env
+
+
+# Excel lead files
+leads.xlsx
+
+# database files
+crm.db
+seed_test_data.py
+
+bisect_send.py
+test_send.py
+seed_automation_test_data.py
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+#
+standalone_unsubscribe.py
+test_outreach_db.py
+outreach.csv
+opsiprs.csv
+opsiprs_organized.xlsx
+one_time_fix.py
+job_hunt.xlsx
+extract_db.py
+clear_data.py
+
+#
+test_db
+
+#
+app/static/images/martin-malic-avatar.webp
+app/static/css/dashboard.css
+
+app/templates/email
+
+app/database_manager/seed_campaigns.py
+
+app/templates/crm-shell3.html

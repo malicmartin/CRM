@@ -1,0 +1,547 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+
+Communication History
+
+{% endblock %}
+
+{% block styles %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/communication-history.css') }}"
+>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="communication-history-page">
+
+    <!-- Page header -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>Communication History</h1>
+
+            <p class="lead-reference">
+                Lead #{{ contact.id }} ·
+                {{ contact.display_name or contact.registered_name or "Contact" }}
+            </p>
+
+        </div>
+
+        <div class="page-header-actions">
+
+            <button
+                type="button"
+                id="add-entry-button"
+                class="action-button"
+            >
+                Add Entry
+            </button>
+
+            <a
+                href="{{ url_for('main.contact', id=contact.id) }}"
+                class="back-button"
+            >
+                ← Back to Contact
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Communication timeline -->
+
+    <div class="communication-history">
+
+        {# Campaign enrollment summary #}
+        <div class="enrollment-summary">
+
+            {% if enrollment_summary.total %}
+
+                {% set campaign_count = enrollment_summary.campaigns | length %}
+
+                <div class="enrollment-summary-title">
+                    Enrolled in {{ campaign_count }}
+                    campaign{{ "s" if campaign_count != 1 }}
+                    &middot;
+                    {{ enrollment_summary.total }}
+                    enrollment{{ "s" if enrollment_summary.total != 1 }}
+                    in total
+                </div>
+
+                <div class="enrollment-summary-list">
+
+                    {% for campaign in enrollment_summary.campaigns %}
+
+                        <span
+                            class="enrollment-badge{% if campaign.active %} is-active{% endif %}"
+                        >
+                            {{ campaign.name }}
+                            &times; {{ campaign.times }}
+                            {% if campaign.active %}&middot; active{% endif %}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                Never enrolled in a campaign.
+
+            {% endif %}
+
+        </div>
+
+
+        {% for communication in history %}
+
+            <div
+                class="communication-item"
+                data-id="{{ communication.id }}"
+                data-communication-type="{{ communication.communication_type }}"
+                data-direction="{{ communication.direction }}"
+                data-subject="{{ communication.subject or '' }}"
+                data-content="{{ communication.content or '' }}"
+                data-occurred-at="{{ communication.occurred_at }}"
+                data-source="{{ communication.source }}"
+            >
+
+                <div class="communication-meta">
+
+                    <span class="communication-type">
+                        {{ communication.communication_type }}
+                    </span>
+
+                    <span class="communication-direction">
+                        {{ communication.direction }}
+                    </span>
+
+                    <span class="communication-source">
+                        {{ communication.source }}
+                    </span>
+
+                    <span
+                        class="communication-campaign{% if not communication.campaign_name %} is-standalone{% endif %}"
+                    >
+                        {{ communication.campaign_name or "Standalone" }}
+                    </span>
+
+                    <span class="communication-sending-domain">
+                        {% if communication.sending_domain == "english" %}
+                            English (.co.uk)
+                        {% elif communication.sending_domain == "slovenian" %}
+                            Slovenian (.net)
+                        {% else %}
+                            Domain unknown
+                        {% endif %}
+                    </span>
+
+                </div>
+
+
+                <div class="communication-date">
+                    {{ communication.occurred_at }}
+                </div>
+
+
+                <div class="communication-content">
+
+                    {% if communication.subject %}
+
+                        <div class="communication-subject">
+                            {{ communication.subject }}
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if communication.content %}
+
+                        <div class="communication-body">
+                            {{ communication.content }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="communication-item">
+
+                <div class="communication-body">
+                    No communication history found for this contact.
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- Add Communication Entry Modal -->
+
+<div
+    class="modal-overlay"
+    id="add-entry-modal"
+    style="display: none;"
+>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="modal-title">Add Communication Entry</h2>
+
+                <p>
+                    Lead #{{ contact.id }} ·
+                    {{ contact.display_name or contact.registered_name or "Contact" }}
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="close-modal-button"
+                class="modal-close-button"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('main.communication_history', id=contact.id) }}"
+            class="communication-form"
+        >
+
+            <div class="form-field">
+
+                <label for="communication_type">
+                    Communication Type
+                </label>
+
+                <select
+                    id="communication_type"
+                    name="communication_type"
+                    required
+                >
+                    <option value="">Select type</option>
+                    <option value="email">Email</option>
+                    <option value="call">Call</option>
+                    <option value="sms">SMS</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="in_person">In Person</option>
+                </select>
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="direction">
+                    Direction
+                </label>
+
+                <select
+                    id="direction"
+                    name="direction"
+                    required
+                >
+                    <option value="">Select direction</option>
+                    <option value="outbound">Outbound</option>
+                    <option value="inbound">Inbound</option>
+                </select>
+
+            </div>
+
+            <input
+                type="hidden"
+                id="communication-id"
+                name="communication_id"
+            >
+
+
+            <div class="form-field">
+
+                <label for="subject">
+                    Subject
+                </label>
+
+                <input
+                    type="text"
+                    id="subject"
+                    name="subject"
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="content">
+                    Content
+                </label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="8"
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="occurred_at">
+                    Date and Time
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="occurred_at"
+                    name="occurred_at"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="source">
+                    Source
+                </label>
+
+                <select
+                    id="source"
+                    name="source"
+                    required
+                >
+                    <option value="">Select source</option>
+                    <option value="manual">Manual</option>
+                    <option value="automated">Automated</option>
+                </select>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                    type="button"
+                    id="cancel-modal-button"
+                    class="cancel-button"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    id="modal-submit-button"
+                    class="save-button"
+                >
+                    Add Entry
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const addEntryButton =
+        document.getElementById("add-entry-button");
+
+    const modal =
+        document.getElementById("add-entry-modal");
+
+    const closeModalButton =
+        document.getElementById("close-modal-button");
+
+    const cancelModalButton =
+        document.getElementById("cancel-modal-button");
+
+    const modalTitle =
+        document.getElementById("modal-title");
+
+    const modalSubmitButton =
+        document.getElementById("modal-submit-button");
+
+    const communicationId =
+        document.getElementById("communication-id");
+
+    const communicationType =
+        document.getElementById("communication_type");
+
+    const direction =
+        document.getElementById("direction");
+
+    const subject =
+        document.getElementById("subject");
+
+    const content =
+        document.getElementById("content");
+
+    const occurredAt =
+        document.getElementById("occurred_at");
+
+    const source =
+        document.getElementById("source");
+
+
+    /*
+        ---------------------------------------------------------
+        Add New Communication Entry
+        ---------------------------------------------------------
+    */
+
+    addEntryButton.addEventListener("click", function () {
+
+        // Clear the communication ID.
+        // Empty ID means this is a NEW entry.
+        communicationId.value = "";
+
+        // Clear all form fields.
+        communicationType.value = "";
+        direction.value = "";
+        subject.value = "";
+        content.value = "";
+        occurredAt.value = "";
+        source.value = "";
+
+        // Set modal to "Add" mode.
+        modalTitle.textContent =
+            "Add Communication Entry";
+
+        modalSubmitButton.textContent =
+            "Add Entry";
+
+        // Open modal.
+        modal.style.display = "flex";
+
+    });
+
+
+    /*
+        ---------------------------------------------------------
+        Edit Existing Communication Entry
+        ---------------------------------------------------------
+    */
+
+    const communicationItems =
+        document.querySelectorAll(
+            ".communication-item[data-id]"
+        );
+
+
+    communicationItems.forEach(function (item) {
+
+        item.addEventListener("click", function () {
+
+            // Store the database ID.
+            // A populated ID means this is an EDIT.
+            communicationId.value =
+                item.dataset.id;
+
+
+            // Populate form fields.
+            communicationType.value =
+                item.dataset.communicationType;
+
+            direction.value =
+                item.dataset.direction;
+
+            subject.value =
+                item.dataset.subject;
+
+            content.value =
+                item.dataset.content;
+
+            occurredAt.value =
+                item.dataset.occurredAt;
+
+            source.value =
+                item.dataset.source;
+
+
+            // Set modal to "Edit" mode.
+            modalTitle.textContent =
+                "Edit Communication Entry";
+
+            modalSubmitButton.textContent =
+                "Save Changes";
+
+
+            // Open modal.
+            modal.style.display = "flex";
+
+        });
+
+    });
+
+
+    /*
+        ---------------------------------------------------------
+        Close Modal
+        ---------------------------------------------------------
+    */
+
+    closeModalButton.addEventListener("click", function () {
+
+        modal.style.display = "none";
+
+    });
+
+
+    cancelModalButton.addEventListener("click", function () {
+
+        modal.style.display = "none";
+
+    });
+
+
+    /*
+        ---------------------------------------------------------
+        Close Modal When Clicking Outside It
+        ---------------------------------------------------------
+    */
+
+    modal.addEventListener("click", function (event) {
+
+        if (event.target === modal) {
+
+            modal.style.display = "none";
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

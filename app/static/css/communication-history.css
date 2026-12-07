@@ -1,0 +1,399 @@
+/* ---------------------------------------------------------
+   Communication History Page
+--------------------------------------------------------- */
+
+.communication-history-page {
+    max-width: 1100px;
+}
+
+
+/* ---------------------------------------------------------
+   Page Header
+--------------------------------------------------------- */
+
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 32px;
+}
+
+.page-header h1 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+}
+
+.lead-reference {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* ---------------------------------------------------------
+   Header Buttons
+--------------------------------------------------------- */
+
+.action-button,
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.action-button {
+    background: #333;
+    border: 1px solid #333;
+    color: #ffffff;
+}
+
+.action-button:hover {
+    background: #222;
+}
+
+.back-button {
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    color: #333;
+}
+
+.back-button:hover {
+    background: #f5f5f5;
+}
+
+
+/* ---------------------------------------------------------
+   Communication History
+--------------------------------------------------------- */
+
+.communication-history {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+/* ---------------------------------------------------------
+   Communication Item
+--------------------------------------------------------- */
+
+.communication-item {
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+}
+
+
+/* ---------------------------------------------------------
+   Metadata
+--------------------------------------------------------- */
+
+.communication-meta {
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.communication-type,
+.communication-direction,
+.communication-source,
+.communication-sending-domain,
+.communication-campaign {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    border: 1px solid #dcdcdc;
+    border-radius: 3px;
+    background: #f5f5f5;
+}
+
+
+/* ---------------------------------------------------------
+   Date
+--------------------------------------------------------- */
+
+.communication-date {
+    margin-bottom: 16px;
+    color: #777;
+    font-size: 13px;
+}
+
+
+/* ---------------------------------------------------------
+   Content
+--------------------------------------------------------- */
+
+.communication-content {
+    border-top: 1px solid #eeeeee;
+    padding-top: 16px;
+}
+
+.communication-subject {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.communication-body {
+    color: #444;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ---------------------------------------------------------
+   Modal Overlay
+--------------------------------------------------------- */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(0, 0, 0, 0.45);
+
+    z-index: 1000;
+}
+
+
+/* ---------------------------------------------------------
+   Modal
+--------------------------------------------------------- */
+
+.modal {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+    border-radius: 6px;
+
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ---------------------------------------------------------
+   Modal Header
+--------------------------------------------------------- */
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.modal-header h2 {
+    margin: 0 0 6px 0;
+    font-size: 20px;
+}
+
+.modal-header p {
+    margin: 0;
+    color: #666;
+    font-size: 13px;
+}
+
+.modal-close-button {
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+
+    color: #555;
+
+    font-size: 22px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.modal-close-button:hover {
+    background: #f5f5f5;
+}
+
+
+/* ---------------------------------------------------------
+   Communication Form
+--------------------------------------------------------- */
+
+.communication-form {
+    padding: 24px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-field label {
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+
+    background: #ffffff;
+    border: 1px solid #cfcfcf;
+    border-radius: 4px;
+
+    color: #333;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.form-field textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: #999;
+}
+
+
+/* ---------------------------------------------------------
+   Form Actions
+--------------------------------------------------------- */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    margin-top: 28px;
+}
+
+.cancel-button,
+.save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 16px;
+
+    border-radius: 4px;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.cancel-button {
+    background: #ffffff;
+    border: 1px solid #cfcfcf;
+    color: #333;
+}
+
+.cancel-button:hover {
+    background: #f0f0f0;
+}
+
+.save-button {
+    background: #333;
+    border: 1px solid #333;
+    color: #ffffff;
+}
+
+.save-button:hover {
+    background: #222;
+}
+
+/* ---------------------------------------------------------
+   Campaign Enrollment Summary
+--------------------------------------------------------- */
+
+.enrollment-summary {
+    padding: 16px 20px;
+    background: #f8f8f8;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    color: #444;
+    font-size: 14px;
+}
+
+.enrollment-summary-title {
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.enrollment-summary-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.enrollment-badge {
+    padding: 4px 8px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.enrollment-badge.is-active {
+    background: #ECF6FE;
+    border-color: #b9d8f2;
+    color: #35455F;
+}
+
+
+/* ---------------------------------------------------------
+   Campaign label on each communication
+--------------------------------------------------------- */
+
+.communication-campaign {
+    background: #ECF6FE;
+    border-color: #b9d8f2;
+    color: #35455F;
+}
+
+.communication-campaign.is-standalone {
+    background: #ffffff;
+    border-color: #dcdcdc;
+    color: #777;
+    font-weight: normal;
+}

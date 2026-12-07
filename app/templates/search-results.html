@@ -1,0 +1,244 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+
+    Search Results — My CRM
+
+{% endblock %}
+
+{% block styles %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/leads.css') }}"
+>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+
+        <h1>Search Results</h1>
+
+        <p class="page-description">
+
+            Searching
+            <strong>{{ search_field }}</strong>
+            for
+            <strong>{{ search_value }}</strong>.
+
+        </p>
+
+    </div>
+
+    <form
+        method="GET"
+        action="{{ url_for('main.search') }}"
+        class="lead-search"
+    >
+
+        <select
+            name="search_field"
+            id="search-field"
+        >
+
+            <option value="lead_id"
+                {% if search_field == "lead_id" %}selected{% endif %}>
+                Lead ID
+            </option>
+
+            <option value="email"
+                {% if search_field == "email" %}selected{% endif %}>
+                Email
+            </option>
+
+            <option value="website"
+                {% if search_field == "website" %}selected{% endif %}>
+                Website
+            </option>
+
+            <option value="registered_name"
+                {% if search_field == "registered_name" %}selected{% endif %}>
+                Registered name
+            </option>
+
+            <option value="display_name"
+                {% if search_field == "display_name" %}selected{% endif %}>
+                Display name
+            </option>
+
+            <option value="primary_contact"
+                {% if search_field == "primary_contact" %}selected{% endif %}>
+                Primary contact
+            </option>
+
+            <option value="facebook_primary_contact"
+                {% if search_field == "facebook_primary_contact" %}selected{% endif %}>
+                Facebook primary contact
+            </option>
+
+            <option value="facebook_company"
+                {% if search_field == "facebook_company" %}selected{% endif %}>
+                Facebook company
+            </option>
+
+            <option value="linkedin_primary_contact"
+                {% if search_field == "linkedin_primary_contact" %}selected{% endif %}>
+                LinkedIn primary contact
+            </option>
+
+            <option value="linkedin_company"
+                {% if search_field == "linkedin_company" %}selected{% endif %}>
+                LinkedIn company
+            </option>
+
+            <option value="registered_activity_code"
+                {% if search_field == "registered_activity_code" %}selected{% endif %}>
+                Registered activity code
+            </option>
+
+            <option value="area"
+                {% if search_field == "area" %}selected{% endif %}>
+                Area
+            </option>
+
+            <option value="service"
+                {% if search_field == "service" %}selected{% endif %}>
+                Service
+            </option>
+
+            <option value="website_status"
+                {% if search_field == "website_status" %}selected{% endif %}>
+                Website status
+            </option>
+
+            <option value="gbp_status"
+                {% if search_field == "gbp_status" %}selected{% endif %}>
+                GBP status
+            </option>
+
+            <option value="gbp_rating"
+                {% if search_field == "gbp_rating" %}selected{% endif %}>
+                GBP rating
+            </option>
+
+            <option value="date_added"
+                {% if search_field == "date_added" %}selected{% endif %}>
+                Date added
+            </option>
+
+        </select>
+
+        <input
+            type="text"
+            name="search_value"
+            value="{{ search_value }}"
+            placeholder="Search..."
+        >
+
+        <button type="submit">
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="leads-table-container">
+
+    <table class="leads-table">
+
+        <thead>
+
+            <tr>
+                <th>ID</th>
+                <th>Lead ID</th>
+                <th>Registered Name</th>
+                <th>Display Name</th>
+                <th>Email</th>
+                <th>Website</th>
+                <th>Primary Contact</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for lead in leads %}
+
+            <tr
+                class="clickable-row"
+                data-url="{{ url_for('main.contact', id=lead.id) }}"
+            >
+
+                <td>
+                    {{ lead.id }}
+                </td>
+
+                <td>
+                    {{ lead.lead_id }}
+                </td>
+
+                <td>
+                    {{ lead.registered_name }}
+                </td>
+
+                <td>
+                    {{ lead.display_name }}
+                </td>
+
+                <td>
+                    {{ lead.email }}
+                </td>
+
+                <td>
+                    {{ lead.website }}
+                </td>
+
+                <td>
+                    {{ lead.primary_contact }}
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    class="empty-state"
+                >
+                    No leads found.
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<script>
+
+document.querySelectorAll(".clickable-row").forEach(row => {
+
+    row.addEventListener("click", () => {
+
+        window.location.href = row.dataset.url;
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

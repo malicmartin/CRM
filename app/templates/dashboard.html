@@ -1,0 +1,490 @@
+{% extends "crm-shell.html" %}
+
+{% block title %}
+Dashboard — My CRM
+{% endblock %}
+
+{% block content %}
+    {# ------------------------------------------------------------------ #}
+    {# Helpers for rendering today's activity                             #}
+    {# ------------------------------------------------------------------ #}
+
+    {% macro lead_name(item) -%}
+        {{ item.lead.display_name or item.lead.email or ("Lead #" ~ item.lead_id) }}
+    {%- endmacro %}
+
+    {% macro action_label(item) -%}
+        {%- if item.source == 'manual' -%}
+            {{ item.task_type | capitalize }}{% if item.subject %}: {{ item.subject }}{% endif %}
+        {%- else -%}
+            {{ item.action | replace("_", " ") | capitalize }}
+            {%- if item.channel %} · {{ item.channel }}{% endif %}
+            {%- if item.step_number %} (step {{ item.step_number }}){% endif %}
+        {%- endif -%}
+    {%- endmacro %}
+
+    {% macro due_cell(item) -%}
+        {{ item.due_at or item.due_date }}
+        {%- if item.is_overdue %} <span class="today-overdue">overdue</span>{% endif %}
+    {%- endmacro %}
+
+    
+    {% macro automation_table(items) %}
+        <div class="outreach-table-container today-automation-table-container">
+            <table class="outreach-table today-automation-table">
+                <thead>
+                    <tr>
+                        <th>Lead ID</th>
+                        <th>Lead</th>
+                        <th>Sending Domain</th>
+                        <th>Campaign</th>
+                        <th>Status</th>
+                        <th>Outreach State</th>
+                        <th>Last Contact Date</th>
+                        <th>Next Action</th>
+                        <th>Next Action Due</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in items %}
+                    <tr
+                        class="clickable-row"
+                        data-url="{{ url_for('main.contact', id=item.lead_id) }}"
+                    >
+                        <td>{{ item.lead_id }}</td>
+                        <td>{{ lead_name(item) }}</td>
+                        <td>
+                        <span class="domain-badge">{{ item.sending_domain }}</span>
+                        </td>
+                        <td>{{ item.campaign }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.outreach_state }}</td>
+                        <td>{{ item.last_contact_date or "" }}</td>
+                        <td>{{ item.action }}</td>
+                        <td>{{ item.due_date or "" }}</td>
+                        <td>{{ item.notes or "" }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            No outreach records in this group.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endmacro %}
+
+
+    {% macro task_table(items, clickable=false) %}
+        {% if items %}
+            <table class="today-table">
+                <thead>
+                    <tr>
+                        <th>Lead</th>
+                        <th>Task</th>
+                        <th>Due</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr
+                            {%- if clickable and item.task_id %}
+                            class="today-task-row"
+                            tabindex="0"
+                            title="Click to reschedule or complete"
+                            data-task-id="{{ item.task_id }}"
+                            data-source="{{ item.source }}"
+                            data-lead-name="{{ lead_name(item) | trim }}"
+                            data-task-label="{{ action_label(item) | trim }}"
+                            data-subject="{{ item.subject or '' }}"
+                            data-due-at="{{ item.due_at or '' }}"
+                            {%- endif %}
+                        >
+                            <td>
+                                {{ lead_name(item) }}
+                                {% if item.lead.email %}
+                                    <div class="today-muted">{{ item.lead.email }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ action_label(item) }}</td>
+                            <td>{{ due_cell(item) }}</td>
+                            <td class="today-muted">
+                                {{ (item.notes or "") | truncate(80) }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="today-muted">No tasks in this category due today.</p>
+        {% endif %}
+    {% endmacro %}
+
+    {% macro page_url(param, page) -%}
+        {{- url_for('main.dashboard', **dict(request.args.to_dict(), **{param: page})) -}}
+    {%- endmacro %}
+
+    {% macro pager(pagination, param, anchor) %}
+        {% if pagination.total_pages > 1 %}
+            {% set first = (pagination.page - 1) * pagination.page_size + 1 %}
+            {% set last = [pagination.page * pagination.page_size, pagination.total_items] | min %}
+
+            <nav class="today-pager" aria-label="Pagination">
+                <span class="today-pager-info">
+                    Showing {{ first }}&ndash;{{ last }} of {{ pagination.total_items }}
+                </span>
+
+                <div class="today-pager-controls">
+                    {% if pagination.has_previous %}
+                        <a class="today-pager-btn"
+                        rel="prev"
+                        href="{{ page_url(param, pagination.page - 1) }}#{{ anchor }}">
+                            &larr; Previous
+                        </a>
+                    {% else %}
+                        <span class="today-pager-btn is-disabled" aria-disabled="true">
+                            &larr; Previous
+                        </span>
+                    {% endif %}
+
+                    <span class="today-pager-page">
+                        Page {{ pagination.page }} of {{ pagination.total_pages }}
+                    </span>
+
+                    {% if pagination.has_next %}
+                        <a class="today-pager-btn"
+                        rel="next"
+                        href="{{ page_url(param, pagination.page + 1) }}#{{ anchor }}">
+                            Next &rarr;
+                        </a>
+                    {% else %}
+                        <span class="today-pager-btn is-disabled" aria-disabled="true">
+                            Next &rarr;
+                        </span>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% endmacro %}
+
+    <div class="page-heading">
+        <h1 class="dashboard-title">Dashboard</h1>
+        <img
+            src="/static/images/pipeline.png"
+            alt=""
+            class="page-heading-image"
+        >
+    </div>
+
+    <form method="get" class="time-shift-form">
+        <label for="time-shift-date">Effective Date</label>
+        <input
+            type="date"
+            id="time-shift-date"
+            name="date"
+            value="{{ selected_date or '' }}"
+        >
+        <button type="submit">Apply</button>
+        {% if selected_date %}
+            <a href="{{ url_for('main.dashboard') }}">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if selected_date %}
+        <p class="today-warning">
+            Simulating {{ selected_date }}. Start Outbound will use this date.
+        </p>
+    {% endif %}
+
+    <section class="statistics">
+        <div class="statistics-grid">
+            {# Leads card #}
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon-badge">
+                        <img
+                            src="/static/images/leads-icon.svg"
+                            alt=""
+                            class="stat-icon"
+                        >
+                    </div>
+                    <div class="stat-title">Leads</div>
+                </div>
+
+                <div class="stat-main">
+                    <div class="stat-value">{{ leads_count }}</div>
+                    <img
+                        src="/static/images/uptrend1.png"
+                        alt=""
+                        class="stat-trend-image"
+                    >
+                </div>
+
+                <div class="stat-footer">
+                    <img
+                        src="/static/images/up-arrow.svg"
+                        alt=""
+                        class="stat-arrow"
+                    >
+                    <div class="stat-percentage">+10%</div>
+                </div>
+            </div>
+
+            {# Outreach card #}
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon-badge">
+                        <img
+                            src="/static/images/message-icon.svg"
+                            alt=""
+                            class="stat-icon"
+                        >
+                    </div>
+                    <div class="stat-title">Outreach</div>
+                </div>
+
+                <div class="stat-main">
+                    <div class="stat-value">{{ outreach_count }}</div>
+                    <img
+                        src="/static/images/uptrend2.png"
+                        alt=""
+                        class="stat-trend-image"
+                    >
+                </div>
+
+                <div class="stat-footer">
+                    <img
+                        src="/static/images/up-arrow.svg"
+                        alt=""
+                        class="stat-arrow"
+                    >
+                    <div class="stat-percentage">+10%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="activity">
+        <div class="section-heading">
+            <div class="section-heading-badge">
+                <img
+                    src="/static/images/calendar-icon.svg"
+                    alt=""
+                    class="section-heading-icon"
+                >
+            </div>
+            <h2>Today's activity</h2>
+        </div>
+
+        {% if today is none %}
+            <p class="today-muted">
+                Couldn't load today's activity. Check the server log.
+            </p>
+        {% else %}
+            {% set auto = today.automation %}
+            {% set tasks = today.tasks %}
+
+         
+
+            {% set investigation = tasks.investigation_tasks %}
+
+            {% set contact = tasks.contact_tasks %}
+
+            <div class="today-grid">
+                {# ------------------------------------------------------ #}
+                {# Automated outreach                                     #}
+                {# ------------------------------------------------------ #}
+                <div class="today-panel today-panel-automation">
+                    <h3>Automated outreach</h3>
+
+                    <p class="today-muted">
+                        {{ auto.counts.new_contacts }} new,
+                        {{ auto.counts.follow_ups }} follow-up{{ "" if auto.counts.follow_ups == 1 else "s" }}
+                        {%- if auto.counts.deferred %},
+                        {{ auto.counts.deferred }} deferred by daily limit
+                        {%- endif %}
+                        (limits: {{ auto.capacity.new_contact_limit }} new /
+                        {{ auto.capacity.follow_up_limit }} follow-up)
+                    </p>
+
+                    {% if auto.problems %}
+                        <div class="today-warning">
+                            <strong>
+                                {{ auto.problems | length }}
+                                row{{ "" if auto.problems | length == 1 else "s" }}
+                                can't be queued
+                            </strong>
+                            <ul>
+                                {% for problem in auto.problems %}
+                                    <li>
+                                        Lead {{ problem.lead_id }}: {{ problem.reason }}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {% if auto.new_contacts %}
+                        <h4>New contacts</h4>
+                        {{ automation_table(auto.new_contacts) }}
+                    {% endif %}
+
+                    {% if auto.follow_ups %}
+                        <h4>Follow-ups</h4>
+                        {{ automation_table(auto.follow_ups) }}
+                    {% endif %}
+
+                    {% if not auto.new_contacts and not auto.follow_ups %}
+                        <p>Nothing queued for today.</p>
+                    {% endif %}
+
+                    {% if auto.deferred %}
+                        <details>
+                            <summary>
+                                {{ auto.deferred | length }} deferred
+                            </summary>
+                            {{ automation_table(auto.deferred) }}
+                        </details>
+                    {% endif %}
+
+                    {% if auto.counts.suppressed %}
+                        <p class="today-muted">
+                            {{ auto.counts.suppressed }} hidden (blocked status).
+                        </p>
+                    {% endif %}
+                </div>
+
+                {# ------------------------------------------------------ #}
+                {# Contact and follow-up tasks                             #}
+                {# ------------------------------------------------------ #}
+                <div class="today-panel" id="contact-tasks">
+                    <h3>Contact &amp; follow-up tasks</h3>
+
+                    <p class="today-muted">
+                        {{ contact.pagination.total_items }} due
+                        {%- if tasks.counts.contact_overdue %},
+                        {{ tasks.counts.contact_overdue }} overdue
+                        {%- endif %}
+                    </p>
+
+                    {{ task_table(contact['items'], clickable=true) }}
+                    {{ pager(contact.pagination, 'contact_page', 'contact-tasks') }}
+
+                    {% if tasks.counts.suppressed_contact %}
+                        <p class="today-muted">
+                            {{ tasks.counts.suppressed_contact }}
+                            contact task{{ "" if tasks.counts.suppressed_contact == 1 else "s" }}
+                            hidden (blocked status).
+                        </p>
+                    {% endif %}
+                </div>
+
+                {# ------------------------------------------------------ #}
+                {# Investigation and database fixes                       #}
+                {# ------------------------------------------------------ #}
+                <div class="today-panel" id="investigation-tasks">
+                    <h3>Investigation &amp; database fixes</h3>
+
+                    <p class="today-muted">
+                        {{ investigation.pagination.total_items }} due
+                        {%- if tasks.counts.investigation_overdue %},
+                        {{ tasks.counts.investigation_overdue }} overdue
+                        {%- endif %}
+                    </p>
+
+                    {{ task_table(investigation['items']) }}
+                    {{ pager(investigation.pagination, 'investigation_page', 'investigation-tasks') }}
+                </div>
+            </div>
+        {% endif %}
+    </section>
+    {# Modal: reschedule / complete a task (wired up by today-task-modal.js) #}
+    <div class="task-modal-overlay" id="taskModalOverlay" hidden>
+        <div
+            class="task-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="taskModalTitle"
+        >
+            <div class="task-modal-header">
+                <div class="task-modal-title-row">
+                    <h2 id="taskModalTitle">Task</h2>
+                    <button
+                        type="button"
+                        class="task-modal-close"
+                        id="taskModalClose"
+                        aria-label="Close"
+                    >&times;</button>
+                </div>
+                <p class="task-modal-description" id="taskModalDescription"></p>
+            </div>
+
+            <div class="task-modal-body">
+                <p class="task-modal-error" id="taskModalError" hidden></p>
+
+                {# --- Reschedule --- #}
+                <form class="task-modal-section" id="taskRescheduleForm">
+                    <h3>Reschedule</h3>
+                    <div class="task-modal-field">
+                        <label for="taskDueAt">New date and time</label>
+                        <input type="datetime-local" id="taskDueAt" required>
+                    </div>
+                    <div class="task-modal-actions">
+                        <button type="submit" class="task-modal-secondary-button">
+                            Reschedule
+                        </button>
+                    </div>
+                </form>
+
+                {# --- Complete --- #}
+                <form class="task-modal-section" id="taskCompleteForm">
+                    <h3>Mark as completed</h3>
+
+                    <p class="task-modal-hint" id="taskSequenceHint" hidden>
+                        This task is a step in a campaign. Completing it moves
+                        the campaign on to its next step.
+                    </p>
+
+                    <label class="task-modal-check">
+                        <input type="checkbox" id="taskLogCommunication">
+                        Record in conversation history
+                    </label>
+
+                    <div class="task-modal-log-details" id="taskLogDetails" hidden>
+                        <div class="task-modal-field">
+                            <label for="taskDirection">Direction</label>
+                            <select id="taskDirection">
+                                <option value="outbound">Outbound (I contacted them)</option>
+                                <option value="inbound">Inbound (they contacted me)</option>
+                            </select>
+                        </div>
+                        <div class="task-modal-field">
+                            <label for="taskLogSubject">Subject</label>
+                            <input type="text" id="taskLogSubject" maxlength="200">
+                        </div>
+                        <div class="task-modal-field">
+                            <label for="taskLogContent">What happened?</label>
+                            <textarea id="taskLogContent" rows="4" maxlength="20000"></textarea>
+                        </div>
+                    </div>
+
+                    <label class="task-modal-check">
+                        <input type="checkbox" id="taskUpdateContactDates">
+                        Update last contact date
+                    </label>
+
+                    <div class="task-modal-actions">
+                        <button type="submit" class="task-modal-primary-button">
+                            Mark completed
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

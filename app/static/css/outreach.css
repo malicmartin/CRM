@@ -1,0 +1,148 @@
+.outreach-page {
+    width: 100%;
+}
+
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    font-size: 24px;
+    color: #163059;
+    margin: 0;
+}
+
+.outreach-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #163059;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #163059;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.outreach-toggle:hover {
+    background-color: #163059;
+    color: #ffffff;
+}
+
+.outreach-toggle.active {
+    background-color: #163059;
+    color: #ffffff;
+}
+
+.outreach-toggle.active:hover {
+    background-color: #244675;
+}
+
+
+.outreach-table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+
+    background: #ffffff;
+    border: 1px solid #c9d3df;
+    border-radius: 4px;
+
+    box-sizing: border-box;
+
+    /* Makes the scrollbar easier to grab */
+    scrollbar-width: auto;
+}
+
+.outreach-table-container::-webkit-scrollbar {
+    height: 18px;
+}
+
+.outreach-table-container::-webkit-scrollbar-track {
+    background: #eeeeee;
+    border-radius: 9px;
+}
+
+.outreach-table-container::-webkit-scrollbar-thumb {
+    background: #999999;
+    border-radius: 9px;
+    border: 3px solid #eeeeee;
+}
+
+.outreach-table-container::-webkit-scrollbar-thumb:hover {
+    background: #777777;
+}
+
+.outreach-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.outreach-table th {
+    padding: 12px 14px;
+    background: #F9FAFC;
+    border-bottom: 1px solid #dcdcdc;
+    text-align: left;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #163059;
+}
+
+.outreach-table td {
+    padding: 12px 14px;
+    border-bottom: 2px solid #F1F4F7;
+    white-space: nowrap;
+}
+
+.outreach-table tbody tr:hover {
+    background: #f8f8f8;
+}
+
+.outreach-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.pagination a {
+    padding: 8px 14px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    color: #333;
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    background: #f0f0f0;
+}
+
+.pagination span {
+    font-size: 14px;
+    color: #666;
+}

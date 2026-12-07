@@ -1,0 +1,182 @@
+/* ---------------------------------------------------------
+   Add Lead Page
+--------------------------------------------------------- */
+
+.add-lead-page {
+    max-width: 1200px;
+}
+
+
+/* ---------------------------------------------------------
+   Page Header
+--------------------------------------------------------- */
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
+    margin: 0 0 6px 0;
+    font-size: 24px;
+    color: #163059;
+}
+
+.page-description {
+    margin: 0;
+    color: #35455F;
+    font-size: 14px;
+}
+
+
+/* ---------------------------------------------------------
+   Form Card
+--------------------------------------------------------- */
+
+.form-card {
+    margin-bottom: 20px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+}
+
+.form-card h2 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+}
+
+
+/* ---------------------------------------------------------
+   Form Grid
+--------------------------------------------------------- */
+.lead-group-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.lead-group-badge {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ECF6FE;
+    border-radius: 50%;
+}
+
+.lead-group-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.lead-group-title {
+    font-size: 20px;
+    color: #163059;
+    font-weight: 700;
+}
+
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group-full {
+    grid-column: 1 / -1;
+}
+
+
+/* ---------------------------------------------------------
+   Labels
+--------------------------------------------------------- */
+
+.form-group label {
+    margin: 10px 0;
+    font-size: 14px;
+    font-weight: bold;
+    color: #163059;
+}
+
+
+/* ---------------------------------------------------------
+   Inputs
+--------------------------------------------------------- */
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cfcfcf;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #222;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #888;
+}
+
+
+/* ---------------------------------------------------------
+   Actions
+--------------------------------------------------------- */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.button-primary {
+    padding: 11px 20px;
+    background: #1c69d7;
+    border: 1px solid #1c69d7;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.button-primary:hover {
+    background: #222;
+}
+
+
+/* ---------------------------------------------------------
+   Responsive
+--------------------------------------------------------- */
+
+@media (max-width: 800px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group-full {
+        grid-column: auto;
+    }
+
+}

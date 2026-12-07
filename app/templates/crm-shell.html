@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My CRM{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard2.css') }}">
+    {# Remarketing modal extras. Move into dashboard.css when convenient. #}
+
+    {% block styles %}{% endblock %}
+</head>
+<body>
+<div class="crm">
+    <header class="header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}"
+            alt="Martin Malić webdev" class="logo-image">
+        </div>
+
+    </header>
+
+    <div class="body-layout">
+    <aside class="sidebar">
+        
+
+        <nav class="navigation">
+            
+        <a href="{{ url_for('main.dashboard') }}" class="navigation-item active">
+            <img src="/static/images/dashboard-icon.svg" alt="" class="navigation-icon">
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('main.leads') }}" class="navigation-item">
+            <img src="/static/images/add-filter-icon.svg" alt="" class="navigation-icon">
+            <span>Leads</span>
+        </a>
+
+        <a href="{{ url_for('main.outreach') }}" class="navigation-item">
+            <img src="/static/images/target-icon.svg" alt="" class="navigation-icon">
+            <span>Outreach</span>
+        </a>
+
+        <a href="{{ url_for('main.add_lead') }}" class="navigation-item">
+            <img src="/static/images/add-contact-icon.svg" alt="" class="navigation-icon">
+            <span>Add Contact</span>
+        </a>
+
+
+        <div class="navigation-divider"></div>
+
+					
+                    <button
+                        type="button"
+                        id="start-outbound-button"
+                        class="start-outbound-button"
+                        data-url="{{ url_for('outbound.trigger_outbound') }}"
+                    >
+                        <img src="/static/images/paper-plane-icon.svg" alt="" class="navigation-icon">
+                        <span>Start Outbound</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="remarketing-button"
+                        class="remarketing-button"
+                    >
+                        <img src="/static/images/remarket-icon.svg" alt="" class="navigation-icon">
+                        <span>Remarketing</span>
+                    </button>
+
+
+					<button
+                        type="button"
+                        id="settings-button"
+                    >
+                        <img src="/static/images/gear-icon.svg" alt="" class="navigation-icon">
+                        <span>Settings</span>
+                    </button>
+        </nav>
+        </aside>
+
+        <div class="main-area">
+				<main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+		</div>
+        </div>
+        </div>
+<div
+    class="settings-modal-overlay"
+    id="settings-modal"
+    style="display: none;"
+>
+    <div class="settings-modal">
+        <div class="settings-modal-header">
+            <div>
+                <h2>Settings</h2>
+                <p>Configure daily email limits.</p>
+            </div>
+
+            <button
+                type="button"
+                id="close-settings-button"
+                class="settings-modal-close"
+            >
+                ×
+            </button>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('main.settings') }}"
+            class="settings-form"
+        >
+            <div class="settings-field">
+                <label for="daily_new_contact_max_emails">
+                    Daily new contact email limit
+                </label>
+
+                <input
+                    type="number"
+                    id="daily_new_contact_max_emails"
+                    name="daily_new_contact_max_emails"
+                    min="0"
+                    value="{{ crm_settings.daily_new_contact_max_emails }}"
+                    required
+                >
+            </div>
+
+            <div class="settings-field">
+                <label for="daily_follow_up_max_emails">
+                    Daily follow-up email limit
+                </label>
+
+                <input
+                    type="number"
+                    id="daily_follow_up_max_emails"
+                    name="daily_follow_up_max_emails"
+                    min="0"
+                    value="{{ crm_settings.daily_follow_up_max_emails }}"
+                    required
+                >
+            </div>
+
+            <div class="settings-form-actions">
+                <button
+                    type="button"
+                    id="cancel-settings-button"
+                    class="settings-cancel-button"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="settings-save-button"
+                >
+                    Save Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div
+    class="remarketing-modal-overlay"
+    id="remarketing-modal"
+    data-options-url="{{ url_for('remarketing.options') }}"
+    data-preview-url="{{ url_for('remarketing.preview') }}"
+    data-run-url="{{ url_for('remarketing.run') }}"
+    style="display: none;"
+>
+    <div class="remarketing-modal">
+        <div class="remarketing-modal-header">
+            <div class="remarketing-modal-title-row">
+                <h2>Remarketing</h2>
+
+                <button
+                    type="button"
+                    id="close-remarketing-button"
+                    class="remarketing-modal-close"
+                >
+                    ×
+                </button>
+            </div>
+
+            <p class="remarketing-modal-description">
+                Re-enter previously contacted leads into an active
+                campaign. Leads currently in a sequence, paused,
+                customers, and opted-out or bounced leads are skipped.
+            </p>
+        </div>
+
+        <form
+            id="remarketing-form"
+            class="remarketing-form"
+        >
+            <div class="remarketing-field">
+                <label for="remarketing-campaign">Campaign</label>
+
+                <select id="remarketing-campaign" required>
+                    <option value="">Loading…</option>
+                </select>
+            </div>
+
+            <div class="remarketing-field">
+                <label for="remarketing-language">Language</label>
+                <select id="remarketing-language"></select>
+            </div>
+
+            <div class="remarketing-field">
+                <label for="remarketing-area">Area</label>
+                <select id="remarketing-area"></select>
+            </div>
+
+            <div class="remarketing-field">
+                <label for="remarketing-service">Service</label>
+                <select id="remarketing-service"></select>
+            </div>
+
+            <div class="remarketing-field">
+                <label for="remarketing-website_status">Website status</label>
+                <select id="remarketing-website_status"></select>
+            </div>
+
+            <div class="remarketing-field">
+                <label for="remarketing-gbp_status">Google Business Profile status</label>
+                <select id="remarketing-gbp_status"></select>
+            </div>
+
+            <div class="remarketing-result" id="remarketing-result"></div>
+
+            <div class="remarketing-form-actions">
+                <button
+                    type="button"
+                    id="cancel-remarketing-button"
+                    class="remarketing-cancel-button"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    id="remarketing-preview-button"
+                    class="remarketing-cancel-button"
+                >
+                    Preview
+                </button>
+
+                <button
+                    type="submit"
+                    id="remarketing-confirm-button"
+                    class="remarketing-save-button"
+                    disabled
+                >
+                    Re-enter leads
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="module" src="{{ url_for('static', filename='js/crm-shell.js') }}"></script>
+
+</body>
+</html>
