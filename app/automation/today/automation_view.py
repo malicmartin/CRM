@@ -1,3 +1,25 @@
+
+"""
+Build the automated outreach section of the Today dashboard.
+
+This module processes due outreach records and determines which
+automated email actions should be included in the current workload.
+
+Processing steps:
+    1. Identify automated email actions.
+    2. Filter out records that are not eligible for contact.
+    3. Validate sending domains.
+    4. Separate new contacts from follow-ups.
+    5. Retrieve daily email capacity.
+    6. Apply capacity limits.
+    7. Identify deferred records.
+    8. Retrieve additional lead context.
+    9. Serialize records for the API response.
+
+This module contains business logic but does not manage the
+database connection itself.
+"""
+
 from ..capacity import (
     AUTOMATED_EMAIL_ACTIONS,
     SENDING_DOMAINS,
